@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎹 피아노 학원 관리</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+:root{--bg:#FFF8F0;--card:#FFF;--pri:#FF8FAB;--pri-d:#E8728E;--sec:#A8D8EA;--acc:#FFD166;--suc:#95E1A3;--dan:#FF6B6B;--txt:#3D3D3D;--txt-l:#888;--bdr:#F0E6DA;--shd:0 4px 20px rgba(0,0,0,.06);--r:16px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
+.sb{position:fixed;left:0;top:0;bottom:0;width:210px;background:linear-gradient(180deg,#FF8FAB,#C3B1E1);padding:18px 12px;z-index:100;display:flex;flex-direction:column;border-radius:0 24px 24px 0}
+.logo{text-align:center;margin-bottom:24px}.logo-i{font-size:40px}.logo-t{color:#fff;font-size:15px;font-weight:800;margin-top:2px}.logo-s{color:rgba(255,255,255,.7);font-size:9px}
+.ni{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:11px;cursor:pointer;transition:.2s;color:rgba(255,255,255,.8);font-weight:600;font-size:12px;margin-bottom:2px}
+.ni:hover{background:rgba(255,255,255,.2);color:#fff}.ni.ac{background:rgba(255,255,255,.3);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.ni .ic{font-size:17px;width:24px;text-align:center}.nsp{flex:1}
+.nb{background:rgba(255,255,255,.3);color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:9px}
+.mn{margin-left:210px;padding:18px 24px}
+.pg{display:none}.pg.ac{display:block}
+.tb{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.pt{font-size:20px;font-weight:800}.pt span{color:var(--pri)}
+.sr{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.sc{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:var(--shd);position:relative;overflow:hidden}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;border-radius:var(--r) var(--r) 0 0}
+.sc:nth-child(1)::before{background:var(--pri)}.sc:nth-child(2)::before{background:var(--sec)}.sc:nth-child(3)::before{background:var(--acc)}.sc:nth-child(4)::before{background:var(--suc)}
+.sl{font-size:10px;color:var(--txt-l);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.sv{font-size:24px;font-weight:800;margin:3px 0}.ss{font-size:10px;color:var(--txt-l)}
+.si{position:absolute;top:12px;right:12px;font-size:26px;opacity:.12}
+.cd{background:var(--card);border-radius:var(--r);padding:18px;box-shadow:var(--shd);margin-bottom:14px}
+.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:9px;border-bottom:2px solid var(--bdr)}
+.ct{font-size:14px;font-weight:700;display:flex;align-items:center;gap:7px}
+table{width:100%;border-collapse:collapse;font-size:11px}
+thead th{background:#FAFAFA;padding:8px 9px;text-align:left;font-weight:700;font-size:10px;color:var(--txt-l);text-transform:uppercase;letter-spacing:.4px;border-bottom:2px solid var(--bdr);position:sticky;top:0}
+tbody td{padding:8px 9px;border-bottom:1px solid #F5F5F5;vertical-align:middle}
+tbody tr:hover{background:#FFF5F8}
+.bg{display:inline-block;padding:2px 8px;border-radius:18px;font-size:9px;font-weight:700}
+.bg-a{background:#E8F8EB;color:#2D8A4E}.bg-w{background:#FFF3CD;color:#856404}.bg-d{background:#FFE5E5;color:#C33}.bg-i{background:#E3F2FD;color:#1565C0}
+.bt{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:9px;border:none;font-family:inherit;font-weight:700;font-size:11px;cursor:pointer;transition:.2s}
+.bt-p{background:var(--pri);color:#fff}.bt-p:hover{background:var(--pri-d);transform:translateY(-1px)}
+.bt-s{background:#F0F0F0;color:var(--txt)}.bt-s:hover{background:#E0E0E0}
+.bt-sm{padding:3px 9px;font-size:10px;border-radius:7px}
+.alc{background:linear-gradient(135deg,#FFF3CD,#FFE8A1);border-radius:var(--r);padding:14px;margin-bottom:14px;border-left:4px solid var(--acc)}
+.alt{font-weight:700;font-size:13px;margin-bottom:6px;display:flex;align-items:center;gap:7px}
+.all{list-style:none}.all li{padding:6px 9px;margin:2px 0;background:rgba(255,255,255,.6);border-radius:7px;font-size:11px;display:flex;justify-content:space-between;align-items:center}
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200;align-items:center;justify-content:center}
+.mo.sh{display:flex}
+.ml{background:var(--card);border-radius:18px;padding:24px;width:460px;max-height:80vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.mt{font-size:16px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:7px}
+.fg{margin-bottom:12px}.fl{display:block;font-size:10px;font-weight:700;color:var(--txt-l);margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px}
+.fi{width:100%;padding:8px 10px;border:2px solid var(--bdr);border-radius:9px;font-family:inherit;font-size:12px;transition:.2s}
+.fi:focus{outline:none;border-color:var(--pri)}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+select.fi{appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M6 8L1 3h10z' fill='%23888'/%3E%3C/svg%3E") no-repeat right 10px center}
+.plr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px}
+.plc{text-align:center;padding:16px;border-radius:11px}
+.plc.rv{background:linear-gradient(135deg,#E3F2FD,#BBDEFB)}.plc.ex{background:linear-gradient(135deg,#FFE5E5,#FFCCCC)}.plc.pf{background:linear-gradient(135deg,#E8F8EB,#C8E6C9)}
+.pll{font-size:10px;font-weight:700;color:var(--txt-l);margin-bottom:2px}.plv{font-size:20px;font-weight:800}
+.plc.rv .plv{color:#1565C0}.plc.ex .plv{color:#C33}.plc.pf .plv{color:#2D8A4E}
+.tr{text-align:right}.fw{font-weight:700}.tp{color:var(--pri)}.ts{color:#2D8A4E}.td{color:#C33}
+.cht{display:flex;align-items:flex-end;gap:5px;min-height:140px;padding:12px 0}
+.chw{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}
+.chb{width:100%;border-radius:5px 5px 0 0;min-height:3px;transition:.3s}.chb:hover{opacity:.8}
+.chl{font-size:8px;color:var(--txt-l);font-weight:600}.chv{font-size:8px;font-weight:700}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:9px 18px;border-radius:11px;font-size:12px;font-weight:600;z-index:300;opacity:0;transition:.3s;pointer-events:none}
+.toast.sh{opacity:1}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--bdr);border-radius:2px}
+</style>
+</head>
+<body>
+<div class="sb">
+<div class="logo"><div class="logo-i">🎹</div><div class="logo-t">피아노 스튜디오</div><div class="logo-s">Piano Studio Manager</div></div>
+<div class="ni ac" onclick="go('dash',this)"><span class="ic">🏠</span>대시보드</div>
+<div class="ni" onclick="go('stu',this)"><span class="ic">👩‍🎓</span>학생 관리<span class="nb" id="stu-cnt">0</span></div>
+<div class="ni" onclick="go('att',this)"><span class="ic">📋</span>출석 기록</div>
+<div class="ni" onclick="go('pay',this)"><span class="ic">💳</span>결제 관리</div>
+<div class="ni" onclick="go('fin',this)"><span class="ic">📊</span>매출·손익</div>
+<div class="nsp"></div>
+<div class="ni" onclick="go('set',this)"><span class="ic">⚙️</span>설정</div>
+</div>
+<div class="mn">
+<!-- DASH -->
+<div class="pg ac" id="pg-dash">
+<div class="tb"><div class="pt">🏠 <span>대시보드</span></div><div style="font-size:11px;color:var(--txt-l)" id="today-date"></div></div>
+<div class="sr" id="dash-stats"></div>
+<div class="alc" id="dash-alerts"></div>
+<div class="cd"><div class="ch"><div class="ct">📊 월별 매출 추이</div></div><div class="cht" id="rev-chart"></div></div>
+</div>
+<!-- STUDENTS -->
+<div class="pg" id="pg-stu">
+<div class="tb"><div class="pt">👩‍🎓 <span>학생 관리</span></div><button class="bt bt-p" onclick="openModal('m-stu-add')">+ 학생 등록</button></div>
+<div style="display:flex;gap:3px;margin-bottom:14px;background:#F5F0EB;border-radius:9px;padding:3px" id="stu-tabs"></div>
+<div class="cd" style="padding:0;overflow:hidden"><div style="max-height:500px;overflow-y:auto"><table><thead><tr><th>학생</th><th>악기</th><th>레슨비</th><th>회차</th><th>출석/잔여</th><th>상태</th><th></th></tr></thead><tbody id="stu-tbody"></tbody></table></div></div>
+</div>
+<!-- ATTENDANCE -->
+<div class="pg" id="pg-att">
+<div class="tb"><div class="pt">📋 <span>출석 기록</span></div><button class="bt bt-p" onclick="openAttModal()">+ 출석 체크</button></div>
+<div class="sr" style="grid-template-columns:repeat(3,1fr)" id="att-stats"></div>
+<div class="cd" style="padding:0;overflow:hidden"><div class="ch" style="padding:12px 18px"><div class="ct">최근 출석</div><input type="month" class="fi" style="width:140px;padding:4px 7px;font-size:10px" id="att-month" onchange="renderAtt()"></div>
+<div style="max-height:400px;overflow-y:auto"><table><thead><tr><th>날짜</th><th>학생</th><th>출석</th><th>레슨비</th></tr></thead><tbody id="att-tbody"></tbody></table></div></div>
+</div>
+<!-- PAYMENTS -->
+<div class="pg" id="pg-pay">
+<div class="tb"><div class="pt">💳 <span>결제 관리</span></div><button class="bt bt-p" onclick="openModal('m-pay-add')">+ 결제 등록</button></div>
+<div class="sr" id="pay-stats"></div>
+<div class="cd" style="padding:0;overflow:hidden"><div class="ch" style="padding:12px 18px"><div class="ct">결제 내역</div></div>
+<div style="max-height:400px;overflow-y:auto"><table><thead><tr><th>날짜</th><th>학생</th><th>금액($)</th><th>결제수단</th><th>회차</th><th>비고</th></tr></thead><tbody id="pay-tbody"></tbody></table></div></div>
+</div>
+<!-- FINANCE -->
+<div class="pg" id="pg-fin">
+<div class="tb"><div class="pt">📊 <span>매출·손익</span></div></div>
+<div class="plr" id="fin-summary"></div>
+<div class="cd"><div class="ch"><div class="ct">📈 월별 손익</div></div><div class="cht" id="pl-chart"></div></div>
+<div class="cd" style="padding:0;overflow:hidden"><div class="ch" style="padding:12px 18px"><div class="ct">월별 상세</div></div>
+<table><thead><tr><th>월</th><th class="tr">매출</th><th class="tr">비용</th><th class="tr">순수익</th><th class="tr">수익률</th></tr></thead><tbody id="fin-tbody"></tbody></table></div>
+<div class="cd" style="padding:0;overflow:hidden"><div class="ch" style="padding:12px 18px"><div class="ct">🧾 비용 내역</div><button class="bt bt-sm bt-p" onclick="openModal('m-cost-add')">+ 비용</button></div>
+<table><thead><tr><th>연월</th><th>항목</th><th class="tr">금액</th><th>통화</th></tr></thead><tbody id="cost-tbody"></tbody></table></div>
+</div>
+<!-- SETTINGS -->
+<div class="pg" id="pg-set">
+<div class="tb"><div class="pt">⚙️ <span>설정</span></div></div>
+<div class="cd"><div class="ct" style="margin-bottom:12px">🔔 결제 안내 설정</div>
+<div class="fg"><div class="fl">잔여 레슨 알림 기준</div><select class="fi" style="width:180px" id="set-alert" onchange="saveSetting()"><option value="1">잔여 1회</option><option value="2" selected>잔여 2회 이하</option><option value="3">잔여 3회 이하</option></select></div></div>
+<div class="cd"><div class="ct" style="margin-bottom:12px">💱 환율 설정</div>
+<div class="fr" style="max-width:360px"><div class="fg"><div class="fl">USD → VND</div><input class="fi" id="set-vnd" value="25450" onchange="saveSetting()"></div>
+<div class="fg"><div class="fl">USD → KRW</div><input class="fi" id="set-krw" value="1420" onchange="saveSetting()"></div></div></div>
+<div class="cd" id="google-sync-section"><div class="ct" style="margin-bottom:12px">☁️ 구글 클라우드 동기화</div>
+<p style="font-size:11px;color:var(--txt-l);margin-bottom:10px">구글 계정에 연결하면 컴퓨터·핸드폰 어디서든 동기화해서 사용할 수 있어요</p>
+<div id="g-status" style="margin-bottom:6px"></div>
+<div id="g-sync-indicator" style="font-size:10px;color:var(--txt-l);margin-bottom:8px"></div>
+<div class="fg"><div class="fl">Google Client ID</div><input class="fi" id="g-client-id" placeholder="xxxx.apps.googleusercontent.com"><p style="font-size:9px;color:var(--txt-l);margin-top:3px">처음 한 번만 입력하면 돼요. <a href="#" onclick="document.getElementById('g-setup-guide').style.display='block';return false" style="color:var(--pri)">👉 Client ID 발급 방법 보기</a></p></div>
+<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="bt bt-p" onclick="saveGoogleClientId()">Client ID 저장</button><button class="bt bt-s" onclick="syncToGoogle()">📤 구글에 저장</button><button class="bt bt-s" onclick="syncFromGoogle()">📥 구글에서 불러오기</button><button class="bt bt-s" onclick="disconnectGoogle()" style="color:#C33">연결 해제</button></div>
+<div id="g-setup-guide" style="display:none;margin-top:14px;background:#F8F4FF;border-radius:11px;padding:14px;font-size:11px;line-height:1.7">
+<div style="font-weight:700;font-size:13px;margin-bottom:8px">🔧 Google Client ID 발급 가이드</div>
+<b>1단계: 프로젝트 만들기</b><br>→ <a href="https://console.cloud.google.com/projectcreate" target="_blank" style="color:var(--pri)">여기를 클릭</a>해서 새 프로젝트 생성 (이름: 아무거나 OK)<br><br>
+<b>2단계: Google Sheets API 켜기</b><br>→ <a href="https://console.cloud.google.com/apis/library/sheets.googleapis.com" target="_blank" style="color:var(--pri)">여기를 클릭</a>해서 '사용' 클릭<br><br>
+<b>3단계: OAuth 동의화면 만들기</b><br>→ <a href="https://console.cloud.google.com/apis/credentials/consent" target="_blank" style="color:var(--pri)">여기를 클릭</a><br>• 외부(External) 선택 → 앱 이름, 이메일만 넣고 저장<br>• 테스트 사용자에 본인 Gmail 추가<br><br>
+<b>4단계: Client ID 발급</b><br>→ <a href="https://console.cloud.google.com/apis/credentials" target="_blank" style="color:var(--pri)">여기를 클릭</a><br>• '+사용자 인증 정보 만들기' → 'OAuth 클라이언트 ID'<br>• 유형: 웹 애플리케이션<br>• 승인된 JS 원본에 <code>https://soondogg.github.io</code> 입력<br>• 만들어진 Client ID를 위 입력란에 붙여넣기 ✨<br>
+<button class="bt bt-sm bt-s" onclick="document.getElementById('g-setup-guide').style.display='none'" style="margin-top:8px">닫기</button>
+</div>
+</div>
+<div class="cd"><div class="ct" style="margin-bottom:12px">💾 데이터 관리</div>
+<div style="display:flex;gap:8px"><button class="bt bt-p" onclick="exportData()">📥 데이터 내보내기</button><button class="bt bt-s" onclick="document.getElementById('import-file').click()">📤 데이터 가져오기</button><input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+<button class="bt bt-s" onclick="if(confirm('모든 데이터를 초기 상태로 되돌릴까요?')){localStorage.removeItem('pianoStudio');location.reload()}">🔄 초기화</button></div>
+<p style="font-size:10px;color:var(--txt-l);margin-top:8px">💡 내보내기한 JSON 파일을 다른 기기에서 가져오기하면 데이터를 옮길 수 있어요</p></div>
+</div>
+</div>
+
+<!-- MODALS -->
+<div class="mo" id="m-stu-add" onclick="if(event.target===this)closeModal(this.id)"><div class="ml">
+<div class="mt">🎹 새 학생 등록</div>
+<div class="fr"><div class="fg"><div class="fl">이름</div><input class="fi" id="ns-name"></div><div class="fg"><div class="fl">악기</div><select class="fi" id="ns-inst"><option>피아노</option><option>플룻</option></select></div></div>
+<div class="fr"><div class="fg"><div class="fl">1회 레슨비($)</div><input type="number" class="fi" id="ns-price" value="20" step="0.25"></div><div class="fg"><div class="fl">회차</div><select class="fi" id="ns-sess"><option value="8">8회</option><option value="4">4회</option></select></div></div>
+<div class="fg"><div class="fl">총 레슨비($)</div><input type="number" class="fi" id="ns-total" value="160"></div>
+<div style="display:flex;gap:7px;justify-content:flex-end;margin-top:14px"><button class="bt bt-s" onclick="closeModal('m-stu-add')">취소</button><button class="bt bt-p" onclick="addStudent()">등록 ✨</button></div>
+</div></div>
+
+<div class="mo" id="m-stu-edit" onclick="if(event.target===this)closeModal(this.id)"><div class="ml" style="width:500px">
+<div class="mt">✏️ 학생 편집 — <span id="es-title" style="color:var(--pri)"></span></div>
+<div class="fr"><div class="fg"><div class="fl">이름</div><input class="fi" id="es-name"></div><div class="fg"><div class="fl">악기</div><select class="fi" id="es-inst"><option>피아노</option><option>플룻</option></select></div></div>
+<div class="fr"><div class="fg"><div class="fl">회차</div><select class="fi" id="es-sess"><option value="8">8회</option><option value="4">4회</option></select></div><div class="fg"><div class="fl">총 레슨비($)</div><input type="number" class="fi" id="es-total"></div></div>
+<div style="background:#FFF5F8;border-radius:11px;padding:14px;margin-top:12px">
+<div style="font-size:13px;font-weight:700;margin-bottom:10px">💲 레슨비 변경</div>
+<div class="fr"><div class="fg"><div class="fl">현재 레슨비</div><div style="font-size:18px;font-weight:800;color:var(--pri)" id="es-cur-price"></div></div>
+<div class="fg"><div class="fl">새 레슨비($)</div><input type="number" class="fi" id="es-new-price" step="0.25" style="border-color:var(--pri)"></div></div>
+<div class="fg"><div class="fl">적용 시작일</div><input type="date" class="fi" id="es-price-date"><p style="font-size:9px;color:var(--txt-l);margin-top:3px">💡 이 날짜 이후 출석부터 새 레슨비 적용</p></div>
+<div id="es-price-history" style="margin-top:8px"></div>
+</div>
+<div style="display:flex;gap:7px;justify-content:space-between;margin-top:14px">
+<button class="bt bt-s" style="color:#C33" onclick="deactivateStudent()">비활성</button>
+<div style="display:flex;gap:7px"><button class="bt bt-s" onclick="closeModal('m-stu-edit')">취소</button><button class="bt bt-p" onclick="saveStudent()">저장 ✅</button></div>
+</div>
+</div></div>
+
+<div class="mo" id="m-att-add" onclick="if(event.target===this)closeModal(this.id)"><div class="ml">
+<div class="mt">📋 출석 체크</div>
+<div class="fr"><div class="fg"><div class="fl">날짜</div><input type="date" class="fi" id="na-date"></div><div class="fg"><div class="fl">학생</div><select class="fi" id="na-stu"></select></div></div>
+<div class="fr"><div class="fg"><div class="fl">출석</div><select class="fi" id="na-yn"><option value="Y">Y (출석)</option><option value="N">N (결석)</option></select></div>
+<div class="fg"><div class="fl">레슨비 (자동)</div><input class="fi" id="na-fee" disabled style="background:#f9f9f9"></div></div>
+<p style="font-size:10px;color:var(--txt-l);margin-top:5px">💡 학생 선택 시 현재 레슨비 자동 입력</p>
+<div style="display:flex;gap:7px;justify-content:flex-end;margin-top:14px"><button class="bt bt-s" onclick="closeModal('m-att-add')">취소</button><button class="bt bt-p" onclick="addAttendance()">기록 ✅</button></div>
+</div></div>
+
+<div class="mo" id="m-pay-add" onclick="if(event.target===this)closeModal(this.id)"><div class="ml">
+<div class="mt">💳 결제 등록</div>
+<div class="fr"><div class="fg"><div class="fl">학생</div><select class="fi" id="np-stu"></select></div><div class="fg"><div class="fl">결제일</div><input type="date" class="fi" id="np-date"></div></div>
+<div class="fr"><div class="fg"><div class="fl">레슨비($)</div><input type="number" class="fi" id="np-fee" value="160"></div><div class="fg"><div class="fl">회차</div><select class="fi" id="np-sess"><option value="8">8회</option><option value="4">4회</option></select></div></div>
+<div class="fr"><div class="fg"><div class="fl">결제수단</div><select class="fi" id="np-method"><option>계좌이체</option><option>달러현금</option><option>한국계좌</option><option>베트남계좌</option></select></div>
+<div class="fg"><div class="fl">교재비/비고</div><input class="fi" id="np-extra" placeholder="교재비 10,000원 등"></div></div>
+<div style="display:flex;gap:7px;justify-content:flex-end;margin-top:14px"><button class="bt bt-s" onclick="closeModal('m-pay-add')">취소</button><button class="bt bt-p" onclick="addPayment()">등록 💰</button></div>
+</div></div>
+
+<div class="mo" id="m-cost-add" onclick="if(event.target===this)closeModal(this.id)"><div class="ml">
+<div class="mt">🧾 비용 입력</div>
+<div class="fr"><div class="fg"><div class="fl">연도</div><input type="number" class="fi" id="nc-year" value="2026"></div><div class="fg"><div class="fl">월</div><input type="number" class="fi" id="nc-month" min="1" max="12" value="12"></div></div>
+<div class="fr"><div class="fg"><div class="fl">항목</div><select class="fi" id="nc-item"><option>임대료/월세</option><option>차량 운행비</option><option>관리비</option><option>교재비</option><option>정수기관리비</option><option>운송비</option><option>기타</option></select></div>
+<div class="fg"><div class="fl">금액</div><input type="text" class="fi" id="nc-amount"></div></div>
+<div class="fg"><div class="fl">통화</div><select class="fi" id="nc-cur" style="width:120px"><option>VND</option><option>KRW</option><option>USD</option></select></div>
+<div style="display:flex;gap:7px;justify-content:flex-end;margin-top:14px"><button class="bt bt-s" onclick="closeModal('m-cost-add')">취소</button><button class="bt bt-p" onclick="addCost()">추가 🧾</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== DATA LAYER =====
+const SEED_STUDENTS=[];
+
+const SEED_PAYMENTS=[];
+
+const SEED_REVENUE={};
+
+const SEED_COSTS=[];
+
+// Load or init
+let DB;
+function loadDB(){
+  const raw=localStorage.getItem('pianoStudio');
+  if(raw){DB=JSON.parse(raw);return}
+  DB={students:[...SEED_STUDENTS],payments:[...SEED_PAYMENTS],attendance:[],revenue:{...SEED_REVENUE},costs:[...SEED_COSTS],priceHistory:[],settings:{alertThreshold:2,vndRate:25450,krwRate:1420},nextId:45};
+  try{const as=document.getElementById('att-seed');if(as){const raw=JSON.parse(as.textContent);DB.attendance=raw.map(r=>({name:r[0],date:r[1],yn:r[2],fee:r[3]}))}}catch(e){}
+  saveDB();
+}
+function saveDB(){
+  localStorage.setItem('pianoStudio',JSON.stringify(DB));
+  if(localStorage.getItem('gClientId')){clearTimeout(_gsyncTimer);_gsyncTimer=setTimeout(()=>autoSyncToGoogle(),5000)}
+}
+
+// ===== NAVIGATION =====
+function go(id,el){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('ac'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('ac'));
+  document.getElementById('pg-'+id).classList.add('ac');
+  if(el)el.classList.add('ac');
+  if(id==='dash')renderDash();
+  if(id==='stu')renderStudents();
+  if(id==='att')renderAtt();
+  if(id==='pay')renderPay();
+  if(id==='fin')renderFin();
+}
+function openModal(id){document.getElementById(id).classList.add('sh')}
+function closeModal(id){document.getElementById(id).classList.remove('sh')}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('sh');setTimeout(()=>t.classList.remove('sh'),2500)}
+
+// ===== DASHBOARD =====
+function renderDash(){
+  const now=new Date();
+  document.getElementById('today-date').textContent=`${now.getFullYear()}년 ${now.getMonth()+1}월 ${now.getDate()}일`;
+  const active=DB.students.filter(s=>s.active);
+  const piano=active.filter(s=>s.inst==='피아노').length;
+  const flute=active.length-piano;
+  document.getElementById('stu-cnt').textContent=active.length;
+
+  const ym=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  const mAtt=DB.attendance.filter(a=>a.date.startsWith(ym)&&a.yn==='Y');
+  const mRev=DB.revenue[ym]||0;
+  const mCost=DB.costs.filter(c=>c.year===now.getFullYear()&&c.month===now.getMonth()+1).reduce((s,c)=>{
+    const amt=parseFloat(String(c.amount).replace(/\./g,''))||0;
+    if(c.currency==='VND')return s+amt/DB.settings.vndRate;
+    if(c.currency==='KRW')return s+amt/DB.settings.krwRate;
+    return s+amt;
+  },0);
+  const profit=mRev-mCost;
+
+  document.getElementById('dash-stats').innerHTML=`
+    <div class="sc"><div class="sl">활성 학생</div><div class="sv">${active.length}<span style="font-size:13px;color:var(--txt-l)">명</span></div><div class="ss">피아노 ${piano} · 플룻 ${flute}</div><div class="si">👩‍🎓</div></div>
+    <div class="sc"><div class="sl">이번 달 출석</div><div class="sv">${mAtt.length}<span style="font-size:13px;color:var(--txt-l)">회</span></div><div class="ss">출석 기록</div><div class="si">📋</div></div>
+    <div class="sc"><div class="sl">이번 달 매출</div><div class="sv" style="color:var(--pri)">$${mRev.toLocaleString()}</div><div class="ss">레슨비 합계</div><div class="si">💰</div></div>
+    <div class="sc"><div class="sl">이번 달 순수익</div><div class="sv ts">$${Math.round(profit).toLocaleString()}</div><div class="ss">수익률 ${mRev?Math.round(profit/mRev*100):0}%</div><div class="si">📈</div></div>`;
+
+  // Alerts - students needing payment
+  const th=DB.settings.alertThreshold;
+  const alerts=[];
+  active.forEach(s=>{
+    const pays=DB.payments.filter(p=>p.sid===s.id).sort((a,b)=>b.date.localeCompare(a.date));
+    if(!pays.length)return;
+    const lastPay=pays[0];
+    const attSince=DB.attendance.filter(a=>a.name===s.name&&a.yn==='Y'&&a.date>=lastPay.date).length;
+    const rem=lastPay.sessions-attSince;
+    if(rem<=th)alerts.push({name:s.name,taken:attSince,total:lastPay.sessions,rem});
+  });
+  const alertEl=document.getElementById('dash-alerts');
+  if(alerts.length){
+    alertEl.innerHTML=`<div class="alt">🔔 결제 안내 필요 (잔여 ≤ ${th}회)</div><ul class="all">${alerts.map(a=>`<li><span><strong>${a.name}</strong> — ${a.total}회 중 <span class="${a.rem<=1?'td':''}fw">${a.taken}회 완료</span> (잔여 ${a.rem}회)</span><button class="bt bt-sm bt-p" onclick="toast('${a.name} 안내 완료!')">안내</button></li>`).join('')}</ul>`;
+    alertEl.style.display='';
+  } else {
+    alertEl.innerHTML=`<div class="alt">✅ 모든 학생 결제 상태 양호</div>`;
+  }
+
+  // Revenue chart
+  const months=Object.keys(DB.revenue).sort().slice(-12);
+  const maxV=Math.max(...months.map(m=>DB.revenue[m]));
+  document.getElementById('rev-chart').innerHTML=months.map((m,i)=>{
+    const v=DB.revenue[m];const h=maxV?(v/maxV)*130:0;
+    const lbl=m.split('-')[1]+'월';
+    const c=i===months.length-1?'#FF8FAB':'#FFB3C6';
+    return `<div class="chw"><div class="chv">$${(v/1000).toFixed(1)}k</div><div class="chb" style="height:${h}px;background:${c}"></div><div class="chl">${lbl}</div></div>`;
+  }).join('');
+}
+
+// ===== STUDENTS =====
+let stuFilter='all';
+function renderStudents(){
+  const active=DB.students.filter(s=>s.active);
+  const piano=active.filter(s=>s.inst==='피아노');
+  const flute=active.filter(s=>s.inst==='플룻');
+  const inactive=DB.students.filter(s=>!s.active);
+
+  document.getElementById('stu-tabs').innerHTML=[
+    {k:'all',l:`전체 (${active.length})`},{k:'piano',l:`피아노 (${piano.length})`},{k:'flute',l:`플룻 (${flute.length})`},{k:'inactive',l:`비활성 (${inactive.length})`}
+  ].map(t=>`<div style="flex:1;padding:7px;text-align:center;border-radius:7px;font-weight:700;font-size:11px;cursor:pointer;transition:.2s;${stuFilter===t.k?'background:#fff;color:var(--txt);box-shadow:0 2px 8px rgba(0,0,0,.08)':'color:var(--txt-l)'}" onclick="stuFilter='${t.k}';renderStudents()">${t.l}</div>`).join('');
+
+  let list=active;
+  if(stuFilter==='piano')list=piano;
+  if(stuFilter==='flute')list=flute;
+  if(stuFilter==='inactive')list=inactive;
+
+  document.getElementById('stu-tbody').innerHTML=list.map(s=>{
+    const pays=DB.payments.filter(p=>p.sid===s.id).sort((a,b)=>b.date.localeCompare(a.date));
+    const lastPay=pays[0];
+    const attSince=lastPay?DB.attendance.filter(a=>a.name===s.name&&a.yn==='Y'&&a.date>=lastPay.date).length:0;
+    const rem=lastPay?(lastPay.sessions-attSince):s.sessions;
+    const ic=s.inst==='플룻'?'🪈':'🎹';
+    let bg='<span class="bg bg-a">활성</span>';
+    if(!s.active)bg='<span class="bg" style="background:#eee;color:#888">비활성</span>';
+    else if(rem<=1)bg='<span class="bg bg-d">결제 필요</span>';
+    else if(rem<=DB.settings.alertThreshold)bg='<span class="bg bg-w">곧 만료</span>';
+    return `<tr><td><strong>${s.name}</strong></td><td>${ic} ${s.inst}</td><td class="fw tp">$${s.price}</td><td>${s.sessions}회</td><td>${attSince}/${lastPay?lastPay.sessions:s.sessions} <span style="color:${rem<=2?'var(--dan)':'var(--txt-l)'};font-size:9px">(잔여 ${rem})</span></td><td>${bg}</td><td><button class="bt bt-sm bt-s" onclick="editStudent(${s.id})">편집</button></td></tr>`;
+  }).join('');
+  document.getElementById('stu-cnt').textContent=active.length;
+}
+
+let editId=null;
+function editStudent(id){
+  const s=DB.students.find(x=>x.id===id);if(!s)return;
+  editId=id;
+  document.getElementById('es-title').textContent=s.name;
+  document.getElementById('es-name').value=s.name;
+  document.getElementById('es-inst').value=s.inst;
+  document.getElementById('es-sess').value=s.sessions;
+  document.getElementById('es-total').value=s.totalFee;
+  document.getElementById('es-cur-price').textContent='$'+s.price;
+  document.getElementById('es-new-price').value='';
+  document.getElementById('es-price-date').value=new Date().toISOString().split('T')[0];
+  // Price history
+  const hist=DB.priceHistory.filter(h=>h.sid===id).sort((a,b)=>b.date.localeCompare(a.date));
+  document.getElementById('es-price-history').innerHTML=hist.length?`<div style="font-size:10px;font-weight:700;color:var(--txt-l);margin-bottom:4px">📋 변경 이력</div><div style="border-left:3px solid var(--pri);padding-left:12px">${hist.map(h=>`<div style="padding:4px 0;font-size:11px"><div style="font-size:9px;color:var(--txt-l)">${h.date}</div><span style="font-weight:700;color:var(--pri)">$${h.oldPrice}</span> → <span style="font-weight:700;color:var(--pri)">$${h.newPrice}</span></div>`).join('')}</div>`:'';
+  openModal('m-stu-edit');
+}
+function saveStudent(){
+  const s=DB.students.find(x=>x.id===editId);if(!s)return;
+  s.name=document.getElementById('es-name').value;
+  s.inst=document.getElementById('es-inst').value;
+  s.sessions=+document.getElementById('es-sess').value;
+  s.totalFee=+document.getElementById('es-total').value;
+  const np=document.getElementById('es-new-price').value;
+  if(np&&+np!==s.price){
+    DB.priceHistory.push({sid:editId,date:document.getElementById('es-price-date').value,oldPrice:s.price,newPrice:+np});
+    s.price=+np;
+    s.totalFee=s.price*s.sessions;
+  }
+  saveDB();closeModal('m-stu-edit');renderStudents();toast(s.name+' 저장됨 ✅');
+}
+function deactivateStudent(){
+  const s=DB.students.find(x=>x.id===editId);if(!s)return;
+  if(!confirm(s.name+'을(를) 비활성 처리할까요?'))return;
+  s.active=false;saveDB();closeModal('m-stu-edit');renderStudents();toast(s.name+' 비활성 처리됨');
+}
+function addStudent(){
+  const name=document.getElementById('ns-name').value.trim();if(!name){toast('이름을 입력하세요');return}
+  DB.students.push({id:DB.nextId++,name,inst:document.getElementById('ns-inst').value,price:+document.getElementById('ns-price').value,sessions:+document.getElementById('ns-sess').value,totalFee:+document.getElementById('ns-total').value,active:true});
+  saveDB();closeModal('m-stu-add');document.getElementById('ns-name').value='';renderStudents();toast(name+' 등록됨 ✨');
+}
+
+// ===== ATTENDANCE =====
+function renderAtt(){
+  const ym=document.getElementById('att-month').value;
+  let list=DB.attendance.sort((a,b)=>b.date.localeCompare(a.date));
+  if(ym)list=list.filter(a=>a.date.startsWith(ym));
+  const yCount=list.filter(a=>a.yn==='Y').length;
+  const nCount=list.filter(a=>a.yn==='N').length;
+  const dayRev=list.filter(a=>a.yn==='Y').reduce((s,a)=>s+(a.fee||0),0);
+
+  document.getElementById('att-stats').innerHTML=`
+    <div class="sc"><div class="sl">출석</div><div class="sv">${yCount}<span style="font-size:13px;color:var(--txt-l)">회</span></div><div class="si">✅</div></div>
+    <div class="sc"><div class="sl">결석</div><div class="sv">${nCount}<span style="font-size:13px;color:var(--txt-l)">회</span></div><div class="si">❌</div></div>
+    <div class="sc"><div class="sl">레슨 매출</div><div class="sv tp">$${dayRev.toLocaleString()}</div><div class="si">🎵</div></div>`;
+
+  document.getElementById('att-tbody').innerHTML=list.slice(0,100).map(a=>`<tr><td>${a.date}</td><td>${a.name}</td><td><span class="bg ${a.yn==='Y'?'bg-a':'bg-d'}">${a.yn}</span></td><td>${a.yn==='Y'?'$'+a.fee:'-'}</td></tr>`).join('');
+}
+function openAttModal(){
+  document.getElementById('na-date').value=new Date().toISOString().split('T')[0];
+  const sel=document.getElementById('na-stu');
+  sel.innerHTML='<option value="">선택...</option>'+DB.students.filter(s=>s.active).sort((a,b)=>a.name.localeCompare(b.name)).map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+  sel.onchange=()=>{const s=DB.students.find(x=>x.id===+sel.value);document.getElementById('na-fee').value=s?'$'+s.price:''};
+  openModal('m-att-add');
+}
+function addAttendance(){
+  const sid=+document.getElementById('na-stu').value;if(!sid){toast('학생을 선택하세요');return}
+  const s=DB.students.find(x=>x.id===sid);
+  const date=document.getElementById('na-date').value;
+  const yn=document.getElementById('na-yn').value;
+  DB.attendance.push({name:s.name,date,yn,fee:yn==='Y'?s.price:0});
+  // Update revenue
+  const ym=date.substring(0,7);
+  DB.revenue[ym]=(DB.revenue[ym]||0)+(yn==='Y'?s.price:0);
+  saveDB();closeModal('m-att-add');renderAtt();toast(`${s.name} ${yn==='Y'?'출석':'결석'} 기록됨 ✅`);
+}
+
+// ===== PAYMENTS =====
+function renderPay(){
+  const methods={계좌이체:0,달러현금:0,한국계좌:0,베트남계좌:0};
+  const counts={계좌이체:0,달러현금:0,한국계좌:0,베트남계좌:0};
+  DB.payments.forEach(p=>{if(methods[p.method]!==undefined){methods[p.method]+=p.fee;counts[p.method]++}});
+
+  document.getElementById('pay-stats').innerHTML=`
+    <div class="sc"><div class="sl">계좌이체</div><div class="sv" style="font-size:18px;color:#1565C0">$${methods['계좌이체'].toLocaleString()}</div><div class="ss">${counts['계좌이체']}건</div><div class="si">🏦</div></div>
+    <div class="sc"><div class="sl">달러현금</div><div class="sv" style="font-size:18px;color:#2D8A4E">$${methods['달러현금'].toLocaleString()}</div><div class="ss">${counts['달러현금']}건</div><div class="si">💵</div></div>
+    <div class="sc"><div class="sl">한국계좌</div><div class="sv" style="font-size:18px;color:#6A1B9A">$${methods['한국계좌'].toLocaleString()}</div><div class="ss">${counts['한국계좌']}건</div><div class="si">🇰🇷</div></div>
+    <div class="sc"><div class="sl">베트남계좌</div><div class="sv" style="font-size:18px;color:#E65100">$${methods['베트남계좌'].toLocaleString()}</div><div class="ss">${counts['베트남계좌']}건</div><div class="si">🇻🇳</div></div>`;
+
+  const sorted=[...DB.payments].sort((a,b)=>b.date.localeCompare(a.date));
+  const mColors={계좌이체:'bg-i',달러현금:'bg-a',한국계좌:'',베트남계좌:''};
+  const mStyles={한국계좌:'background:#F3E5F5;color:#6A1B9A',베트남계좌:'background:#FFF3E0;color:#E65100'};
+  document.getElementById('pay-tbody').innerHTML=sorted.slice(0,80).map(p=>{
+    const cls=mColors[p.method]||'';
+    const sty=mStyles[p.method]||'';
+    return `<tr><td>${p.date}</td><td>${p.name}</td><td class="fw">$${p.fee}</td><td><span class="bg ${cls}" ${sty?`style="${sty}"`:''} >${p.method}</span></td><td>${p.sessions}회</td><td style="font-size:10px;color:var(--txt-l)">${p.extra||'-'}</td></tr>`;
+  }).join('');
+}
+function addPayment(){
+  const sid=+document.getElementById('np-stu').value;if(!sid){toast('학생을 선택하세요');return}
+  const s=DB.students.find(x=>x.id===sid);
+  DB.payments.push({sid,name:s.name,date:document.getElementById('np-date').value,fee:+document.getElementById('np-fee').value,method:document.getElementById('np-method').value,extra:document.getElementById('np-extra').value,sessions:+document.getElementById('np-sess').value});
+  saveDB();closeModal('m-pay-add');renderPay();toast(s.name+' 결제 등록됨 💰');
+}
+
+// ===== FINANCE =====
+function renderFin(){
+  const months=Object.keys(DB.revenue).sort();
+  const now=new Date();const curYm=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  const curRev=DB.revenue[curYm]||0;
+  const curCost=DB.costs.filter(c=>c.year===now.getFullYear()&&c.month===now.getMonth()+1).reduce((s,c)=>{
+    const amt=parseFloat(String(c.amount).replace(/\./g,''))||0;
+    if(c.currency==='VND')return s+amt/DB.settings.vndRate;
+    if(c.currency==='KRW')return s+amt/DB.settings.krwRate;
+    return s+amt;
+  },0);
+
+  document.getElementById('fin-summary').innerHTML=`
+    <div class="plc rv"><div class="pll">${now.getMonth()+1}월 매출</div><div class="plv">$${Math.round(curRev).toLocaleString()}</div></div>
+    <div class="plc ex"><div class="pll">${now.getMonth()+1}월 비용</div><div class="plv">$${Math.round(curCost).toLocaleString()}</div></div>
+    <div class="plc pf"><div class="pll">${now.getMonth()+1}월 순수익</div><div class="plv">$${Math.round(curRev-curCost).toLocaleString()}</div></div>`;
+
+  // P&L chart
+  const recent=months.slice(-12);
+  const maxR=Math.max(...recent.map(m=>DB.revenue[m]||0));
+  document.getElementById('pl-chart').innerHTML=recent.map(m=>{
+    const r=DB.revenue[m]||0;
+    const [y,mo]=m.split('-');
+    const cost=DB.costs.filter(c=>c.year===+y&&c.month===+mo).reduce((s,c)=>{
+      const amt=parseFloat(String(c.amount).replace(/\./g,''))||0;
+      if(c.currency==='VND')return s+amt/DB.settings.vndRate;
+      if(c.currency==='KRW')return s+amt/DB.settings.krwRate;
+      return s+amt;
+    },0);
+    const hR=maxR?(r/maxR)*120:0;const hC=maxR?(cost/maxR)*120:0;
+    return `<div class="chw"><div class="chv ts">$${((r-cost)/1000).toFixed(1)}k</div><div style="display:flex;gap:1px;width:100%;align-items:flex-end;justify-content:center"><div class="chb" style="height:${hR}px;background:#A8D8EA;width:45%"></div><div class="chb" style="height:${hC}px;background:#FFB3C6;width:45%"></div></div><div class="chl">${+mo}월</div></div>`;
+  }).join('');
+
+  // Monthly table
+  document.getElementById('fin-tbody').innerHTML=recent.reverse().map(m=>{
+    const r=DB.revenue[m]||0;const [y,mo]=m.split('-');
+    const cost=DB.costs.filter(c=>c.year===+y&&c.month===+mo).reduce((s,c)=>{
+      const amt=parseFloat(String(c.amount).replace(/\./g,''))||0;
+      if(c.currency==='VND')return s+amt/DB.settings.vndRate;if(c.currency==='KRW')return s+amt/DB.settings.krwRate;return s+amt;
+    },0);
+    const p=r-cost;const pct=r?Math.round(p/r*100):0;
+    return `<tr><td>${y}/${mo}</td><td class="tr fw">$${Math.round(r).toLocaleString()}</td><td class="tr td">$${Math.round(cost).toLocaleString()}</td><td class="tr ts fw">$${Math.round(p).toLocaleString()}</td><td class="tr">${pct}%</td></tr>`;
+  }).join('');
+
+  // Costs table
+  const sortedCosts=[...DB.costs].sort((a,b)=>(b.year*100+b.month)-(a.year*100+a.month));
+  document.getElementById('cost-tbody').innerHTML=sortedCosts.map(c=>`<tr><td>${c.year}/${String(c.month).padStart(2,'0')}</td><td>${c.item}</td><td class="tr fw">${Number(String(c.amount).replace(/\./g,'')).toLocaleString()}</td><td>${c.currency}</td></tr>`).join('');
+}
+function addCost(){
+  DB.costs.push({year:+document.getElementById('nc-year').value,month:+document.getElementById('nc-month').value,item:document.getElementById('nc-item').value,amount:document.getElementById('nc-amount').value,currency:document.getElementById('nc-cur').value});
+  saveDB();closeModal('m-cost-add');renderFin();toast('비용 추가됨 🧾');
+}
+
+// ===== SETTINGS =====
+function saveSetting(){
+  DB.settings.alertThreshold=+document.getElementById('set-alert').value;
+  DB.settings.vndRate=+document.getElementById('set-vnd').value;
+  DB.settings.krwRate=+document.getElementById('set-krw').value;
+  saveDB();toast('설정 저장됨 ⚙️');
+}
+
+// ===== GOOGLE SYNC =====
+function saveGoogleClientId(){
+  const cid=document.getElementById('g-client-id').value.trim();
+  if(!cid){toast('Client ID를 입력해주세요');return}
+  localStorage.setItem('gClientId',cid);toast('Client ID 저장됨 ✅');updateGoogleStatus();
+}
+function updateGoogleStatus(){
+  const cid=localStorage.getItem('gClientId');
+  const el=document.getElementById('g-status');
+  if(cid){el.innerHTML='<span class="bg bg-a">✅ Client ID 등록됨</span>';document.getElementById('g-client-id').value=cid}
+  else{el.innerHTML='<span class="bg bg-w">⚠️ Client ID 미등록</span>'}
+}
+function loadGSI(){
+  return new Promise((res,rej)=>{
+    if(window.google&&google.accounts)return res();
+    const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=res;s.onerror=rej;document.head.appendChild(s);
+  });
+}
+async function getGoogleToken(){
+  const cid=localStorage.getItem('gClientId');
+  if(!cid){toast('먼저 Client ID를 등록해주세요');return null}
+  await loadGSI();
+  return new Promise(res=>{
+    const client=google.accounts.oauth2.initTokenClient({client_id:cid,scope:'https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.file',callback:r=>{if(r.access_token)res(r.access_token);else res(null)}});
+    client.requestAccessToken();
+  });
+}
+async function getOrCreateSheet(token){
+  const h={'Authorization':'Bearer '+token,'Content-Type':'application/json'};
+  const sr=await fetch('https://www.googleapis.com/drive/v3/files?q=name%3D%27PianoStudioDB%27+and+mimeType%3D%27application/vnd.google-apps.spreadsheet%27+and+trashed%3Dfalse',{headers:h});
+  const sd=await sr.json();
+  if(sd.files&&sd.files.length>0)return sd.files[0].id;
+  const cr=await fetch('https://www.googleapis.com/drive/v3/files',{method:'POST',headers:h,body:JSON.stringify({name:'PianoStudioDB',mimeType:'application/vnd.google-apps.spreadsheet'})});
+  const cd=await cr.json();return cd.id;
+}
+async function syncToGoogle(){
+  toast('구글에 저장 중...');const token=await getGoogleToken();if(!token)return;
+  window._gToken=token;
+  const sid=await getOrCreateSheet(token);
+  const data=JSON.stringify(DB);
+  await fetch('https://sheets.googleapis.com/v4/spreadsheets/'+sid+'/values/A1?valueInputOption=RAW',{method:'PUT',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({range:'A1',values:[[data]]})});
+  toast('구글에 저장 완료! ☁️');
+}
+async function syncFromGoogle(){
+  toast('구글에서 불러오는 중...');const token=await getGoogleToken();if(!token)return;
+  window._gToken=token;
+  const sid=await getOrCreateSheet(token);
+  const r=await fetch('https://sheets.googleapis.com/v4/spreadsheets/'+sid+'/values/A1',{headers:{'Authorization':'Bearer '+token}});
+  const d=await r.json();
+  if(d.values&&d.values[0]&&d.values[0][0]){
+    DB=JSON.parse(d.values[0][0]);saveDB();toast('구글에서 불러오기 완료! ☁️');location.reload();
+  }else{toast('구글에 저장된 데이터가 없어요')}
+}
+function disconnectGoogle(){
+  if(!confirm('구글 연결을 해제할까요? (로컬 데이터는 유지됩니다)'))return;
+  localStorage.removeItem('gClientId');updateGoogleStatus();toast('구글 연결 해제됨');
+}
+let _gsyncTimer=null;
+async function refreshTokenIfNeeded(){
+  const cid=localStorage.getItem('gClientId');
+  if(!cid)return;
+  const now=Date.now();
+  if(window._gTokenExp&&now<window._gTokenExp-60000)return;
+  try{
+    await loadGSI();
+    await new Promise(res=>{
+      const client=google.accounts.oauth2.initTokenClient({client_id:cid,scope:'https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.file',callback:r=>{if(r.access_token){window._gToken=r.access_token;window._gTokenExp=Date.now()+(r.expires_in||3600)*1000}res()}});
+      client.requestAccessToken({prompt:''});
+    });
+  }catch(e){}
+}
+setInterval(()=>refreshTokenIfNeeded(),45*60*1000);
+
+async function autoSyncToGoogle(){
+  try{
+    await refreshTokenIfNeeded();
+    const cid=localStorage.getItem('gClientId');
+    if(!cid||!window._gToken)return;
+    const sid=await getOrCreateSheet(window._gToken);
+    const data=JSON.stringify(DB);
+    const r=await fetch('https://sheets.googleapis.com/v4/spreadsheets/'+sid+'/values/A1?valueInputOption=RAW',{method:'PUT',headers:{'Authorization':'Bearer '+window._gToken,'Content-Type':'application/json'},body:JSON.stringify({range:'A1',values:[[data]]})});
+    if(r.ok){document.getElementById('g-sync-indicator').textContent='☁️ 동기화됨 '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}
+    else{document.getElementById('g-sync-indicator').textContent='⚠️ 동기화 실패'}
+  }catch(e){}
+}
+async function autoSyncOnLoad(){
+  const cid=localStorage.getItem('gClientId');
+  if(!cid)return;
+  try{
+    await loadGSI();
+    const client=google.accounts.oauth2.initTokenClient({client_id:cid,scope:'https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.file',callback:async(r)=>{
+      if(!r.access_token)return;
+      window._gToken=r.access_token;
+      const sid=await getOrCreateSheet(r.access_token);
+      const res=await fetch('https://sheets.googleapis.com/v4/spreadsheets/'+sid+'/values/A1',{headers:{'Authorization':'Bearer '+r.access_token}});
+      const d=await res.json();
+      if(d.values&&d.values[0]&&d.values[0][0]){
+        const cloud=JSON.parse(d.values[0][0]);
+        const local=JSON.parse(localStorage.getItem('pianoStudio')||'{}');
+        if((cloud.attendance||[]).length>=(local.attendance||[]).length){
+          DB=cloud;localStorage.setItem('pianoStudio',JSON.stringify(DB));
+          document.getElementById('g-sync-indicator').textContent='☁️ 클라우드에서 불러옴';
+          renderDash();
+        } else {
+          document.getElementById('g-sync-indicator').textContent='☁️ 로컬 데이터 유지';
+        }
+      } else {
+        document.getElementById('g-sync-indicator').textContent='☁️ 연결됨';
+      }
+    }});
+    client.requestAccessToken({prompt:''});
+  }catch(e){}
+}
+
+// ===== EXPORT / IMPORT =====
+function exportData(){
+  const blob=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='piano-studio-backup.json';a.click();toast('데이터 내보내기 완료 📥');
+}
+function importData(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(ev){
+    try{DB=JSON.parse(ev.target.result);saveDB();location.reload()}
+    catch(err){toast('파일을 읽을 수 없어요')}
+  };reader.readAsText(file);
+}
+
+// ===== INIT =====
+loadDB();
+// Populate payment modal student select
+function initPayModal(){
+  const sel=document.getElementById('np-stu');
+  sel.innerHTML='<option value="">선택...</option>'+DB.students.filter(s=>s.active).sort((a,b)=>a.name.localeCompare(b.name)).map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+  document.getElementById('np-date').value=new Date().toISOString().split('T')[0];
+}
+document.getElementById('m-pay-add').addEventListener('transitionend',initPayModal);
+document.getElementById('att-month').value=new Date().toISOString().substring(0,7);
+document.getElementById('set-alert').value=DB.settings.alertThreshold;
+document.getElementById('set-vnd').value=DB.settings.vndRate;
+document.getElementById('set-krw').value=DB.settings.krwRate;
+updateGoogleStatus();
+renderDash();
+setTimeout(()=>autoSyncOnLoad(),1500);
+</script>
+</body>
+</html>
