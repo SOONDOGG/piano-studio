@@ -183,7 +183,7 @@ select.fi{appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http:
 <div class="mo" id="m-pay-add" onclick="if(event.target===this)closeModal(this.id)"><div class="ml">
 <div class="mt">💳 결제 등록</div>
 <div class="fr"><div class="fg"><div class="fl">학생</div><input class="fi" id="np-stu-input" list="np-stu-list" placeholder="이름 입력 또는 선택"><datalist id="np-stu-list"></datalist></div><div class="fg"><div class="fl">결제일</div><input type="date" class="fi" id="np-date"></div></div>
-<div class="fr"><div class="fg"><div class="fl">레슨비($)</div><input type="number" class="fi" id="np-fee" value="160"></div><div class="fg"><div class="fl">회차</div><select class="fi" id="np-sess"><option value="8">8회</option><option value="4">4회</option></select></div></div>
+<div class="fr"><div class="fg"><div class="fl">결제금액($)</div><input type="number" class="fi" id="np-fee" placeholder="금액 입력" step="0.01"></div><div class="fg"><div class="fl">회차</div><select class="fi" id="np-sess"><option value="8">8회</option><option value="4">4회</option></select></div></div>
 <div class="fr"><div class="fg"><div class="fl">결제수단</div><select class="fi" id="np-method"><option>계좌이체</option><option>달러현금</option><option>한국계좌</option><option>베트남계좌</option></select></div>
 <div class="fg"><div class="fl">교재비/비고</div><input class="fi" id="np-extra" placeholder="교재비 10,000원 등"></div></div>
 <div style="display:flex;gap:7px;justify-content:flex-end;margin-top:14px"><button class="bt bt-s" onclick="closeModal('m-pay-add')">취소</button><button class="bt bt-p" onclick="addPayment()">등록 💰</button></div>
@@ -633,7 +633,9 @@ function initPayModal(){
   const dl=document.getElementById('np-stu-list');
   dl.innerHTML=DB.students.filter(s=>s.active).sort((a,b)=>a.name.localeCompare(b.name)).map(s=>`<option value="${s.name}">`).join('');
   document.getElementById('np-stu-input').value='';
+  document.getElementById('np-fee').value='';
   document.getElementById('np-date').value=new Date().toISOString().split('T')[0];
+  document.getElementById('np-stu-input').oninput=()=>{const s=DB.students.find(x=>x.name===document.getElementById('np-stu-input').value);if(s)document.getElementById('np-fee').value=s.price*s.sessions};
 }
 document.getElementById('m-pay-add').addEventListener('transitionend',initPayModal);
 document.getElementById('att-month').value=new Date().toISOString().substring(0,7);
