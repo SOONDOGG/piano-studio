@@ -173,7 +173,7 @@ select.fi{appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http:
 
 <div class="mo" id="m-att-add" onclick="if(event.target===this)closeModal(this.id)"><div class="ml">
 <div class="mt">📋 출석 체크</div>
-<div class="fr"><div class="fg"><div class="fl">날짜</div><input type="date" class="fi" id="na-date"></div><div class="fg"><div class="fl">학생</div><select class="fi" id="na-stu"></select></div></div>
+<div class="fr"><div class="fg"><div class="fl">날짜</div><input type="date" class="fi" id="na-date"></div><div class="fg"><div class="fl">학생</div><input class="fi" id="na-stu-input" list="na-stu-list" placeholder="이름 입력 또는 선택"><datalist id="na-stu-list"></datalist></div></div>
 <div class="fr"><div class="fg"><div class="fl">출석</div><select class="fi" id="na-yn"><option value="Y">Y (출석)</option><option value="N">N (결석)</option></select></div>
 <div class="fg"><div class="fl">레슨비 (자동)</div><input class="fi" id="na-fee" disabled style="background:#f9f9f9"></div></div>
 <p style="font-size:10px;color:var(--txt-l);margin-top:5px">💡 학생 선택 시 현재 레슨비 자동 입력</p>
@@ -388,14 +388,16 @@ function renderAtt(){
 }
 function openAttModal(){
   document.getElementById('na-date').value=new Date().toISOString().split('T')[0];
-  const sel=document.getElementById('na-stu');
-  sel.innerHTML='<option value="">선택...</option>'+DB.students.filter(s=>s.active).sort((a,b)=>a.name.localeCompare(b.name)).map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
-  sel.onchange=()=>{const s=DB.students.find(x=>x.id===+sel.value);document.getElementById('na-fee').value=s?'$'+s.price:''};
+  const dl=document.getElementById('na-stu-list');
+  dl.innerHTML=DB.students.filter(s=>s.active).sort((a,b)=>a.name.localeCompare(b.name)).map(s=>`<option value="${s.name}">`).join('');
+  const inp=document.getElementById('na-stu-input');inp.value='';
+  inp.oninput=()=>{const s=DB.students.find(x=>x.name===inp.value);document.getElementById('na-fee').value=s?'$'+s.price:''};
   openModal('m-att-add');
 }
 function addAttendance(){
-  const sid=+document.getElementById('na-stu').value;if(!sid){toast('학생을 선택하세요');return}
-  const s=DB.students.find(x=>x.id===sid);
+  const inp=document.getElementById('na-stu-input').value.trim();if(!inp){toast('학생을 입력하세요');return}
+  let s=DB.students.find(x=>x.name===inp);
+  if(!s){s={id:DB.nextId++,name:inp,inst:'피아노',price:20,sessions:8,total:160,active:true};DB.students.push(s)}
   const date=document.getElementById('na-date').value;
   const yn=document.getElementById('na-yn').value;
   DB.attendance.push({name:s.name,date,yn,fee:yn==='Y'?s.price:0});
