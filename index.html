@@ -171,13 +171,13 @@ select.fi{appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http:
 </div>
 </div></div>
 
-<div class="mo" id="m-att-add" onclick="if(event.target===this)closeModal(this.id)"><div class="ml">
+<div class="mo" id="m-att-add" onclick="if(event.target===this)closeModal(this.id)"><div class="ml" style="width:520px">
 <div class="mt">📋 출석 체크</div>
-<div class="fr"><div class="fg"><div class="fl">날짜</div><input type="date" class="fi" id="na-date"></div><div class="fg"><div class="fl">학생</div><input class="fi" id="na-stu-input" list="na-stu-list" placeholder="이름 입력 또는 선택"><datalist id="na-stu-list"></datalist></div></div>
-<div class="fr"><div class="fg"><div class="fl">출석</div><select class="fi" id="na-yn"><option value="Y">Y (출석)</option><option value="N">N (결석)</option></select></div>
-<div class="fg"><div class="fl">레슨비 (자동)</div><input class="fi" id="na-fee" disabled style="background:#f9f9f9"></div></div>
-<p style="font-size:10px;color:var(--txt-l);margin-top:5px">💡 학생 선택 시 현재 레슨비 자동 입력</p>
-<div style="display:flex;gap:7px;justify-content:flex-end;margin-top:14px"><button class="bt bt-s" onclick="closeModal('m-att-add')">취소</button><button class="bt bt-p" onclick="addAttendance()">기록 ✅</button></div>
+<div class="fg"><div class="fl">날짜</div><input type="date" class="fi" id="na-date" style="width:180px"></div>
+<div style="display:flex;gap:6px;margin:10px 0 8px"><button class="bt bt-sm bt-p" onclick="attCheckAll(true)">전체 출석</button><button class="bt bt-sm bt-s" onclick="attCheckAll(false)">전체 해제</button></div>
+<div id="att-checklist" style="max-height:340px;overflow-y:auto;border:1px solid var(--bdr);border-radius:9px;padding:6px"></div>
+<p style="font-size:10px;color:var(--txt-l);margin-top:8px">💡 체크한 학생이 출석, 체크 안 한 학생은 기록 안 됨</p>
+<div style="display:flex;gap:7px;justify-content:flex-end;margin-top:14px"><button class="bt bt-s" onclick="closeModal('m-att-add')">취소</button><button class="bt bt-p" onclick="addBulkAttendance()">일괄 기록 ✅</button></div>
 </div></div>
 
 <div class="mo" id="m-pay-add" onclick="if(event.target===this)closeModal(this.id)"><div class="ml">
@@ -388,23 +388,25 @@ function renderAtt(){
 }
 function openAttModal(){
   document.getElementById('na-date').value=new Date().toISOString().split('T')[0];
-  const dl=document.getElementById('na-stu-list');
-  dl.innerHTML=DB.students.filter(s=>s.active).sort((a,b)=>a.name.localeCompare(b.name)).map(s=>`<option value="${s.name}">`).join('');
-  const inp=document.getElementById('na-stu-input');inp.value='';
-  inp.oninput=()=>{const s=DB.students.find(x=>x.name===inp.value);document.getElementById('na-fee').value=s?'$'+s.price:''};
+  const list=DB.students.filter(s=>s.active).sort((a,b)=>a.name.localeCompare(b.name));
+  document.getElementById('att-checklist').innerHTML=list.map(s=>`<label style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:7px;cursor:pointer;font-size:12px" onmouseover="this.style.background='#FFF5F8'" onmouseout="this.style.background=''"><input type="checkbox" data-sid="${s.id}" data-name="${s.name}" data-price="${s.price}" style="width:16px;height:16px;accent-color:var(--pri)"><span style="flex:1;font-weight:600">${s.name}</span><span style="color:var(--txt-l);font-size:10px">${s.inst}</span><span style="color:var(--pri);font-size:11px;font-weight:700">$${s.price}</span></label>`).join('');
   openModal('m-att-add');
 }
-function addAttendance(){
-  const inp=document.getElementById('na-stu-input').value.trim();if(!inp){toast('학생을 입력하세요');return}
-  let s=DB.students.find(x=>x.name===inp);
-  if(!s){s={id:DB.nextId++,name:inp,inst:'피아노',price:20,sessions:8,total:160,active:true};DB.students.push(s)}
+function attCheckAll(v){document.querySelectorAll('#att-checklist input[type=checkbox]').forEach(c=>c.checked=v)}
+function addBulkAttendance(){
   const date=document.getElementById('na-date').value;
-  const yn=document.getElementById('na-yn').value;
-  DB.attendance.push({name:s.name,date,yn,fee:yn==='Y'?s.price:0});
-  // Update revenue
-  const ym=date.substring(0,7);
-  DB.revenue[ym]=(DB.revenue[ym]||0)+(yn==='Y'?s.price:0);
-  saveDB();closeModal('m-att-add');renderAtt();toast(`${s.name} ${yn==='Y'?'출석':'결석'} 기록됨 ✅`);
+  if(!date){toast('날짜를 선택하세요');return}
+  const checks=document.querySelectorAll('#att-checklist input[type=checkbox]:checked');
+  if(!checks.length){toast('출석할 학생을 체크하세요');return}
+  let count=0;
+  checks.forEach(c=>{
+    const name=c.dataset.name;const price=+c.dataset.price;
+    DB.attendance.push({name,date,yn:'Y',fee:price});
+    const ym=date.substring(0,7);
+    DB.revenue[ym]=(DB.revenue[ym]||0)+price;
+    count++;
+  });
+  saveDB();closeModal('m-att-add');renderAtt();renderDash();toast(count+'명 출석 기록됨 ✅');
 }
 
 // ===== PAYMENTS =====
