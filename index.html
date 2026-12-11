@@ -103,7 +103,7 @@ select.fi{appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http:
 <div class="tb"><div class="pt">💳 <span>결제 관리</span></div><button class="bt bt-p" onclick="openPayModal()">+ 결제 등록</button></div>
 <div class="sr" id="pay-stats"></div>
 <div class="cd" style="padding:0;overflow:hidden"><div class="ch" style="padding:12px 18px"><div class="ct">결제 내역</div></div>
-<div style="max-height:400px;overflow-y:auto"><table><thead><tr><th>날짜</th><th>학생</th><th>금액($)</th><th>결제수단</th><th>회차</th><th>비고</th></tr></thead><tbody id="pay-tbody"></tbody></table></div></div>
+<div style="max-height:400px;overflow-y:auto"><table><thead><tr><th>날짜</th><th>학생</th><th>금액($)</th><th>결제수단</th><th>회차</th><th>비고</th><th></th></tr></thead><tbody id="pay-tbody"></tbody></table></div></div>
 </div>
 <!-- FINANCE -->
 <div class="pg" id="pg-fin">
@@ -425,8 +425,14 @@ function renderPay(){
   document.getElementById('pay-tbody').innerHTML=sorted.slice(0,80).map(p=>{
     const cls=mColors[p.method]||'';
     const sty=mStyles[p.method]||'';
-    return `<tr><td>${p.date}</td><td>${p.name}</td><td class="fw">$${p.fee}</td><td><span class="bg ${cls}" ${sty?`style="${sty}"`:''} >${p.method}</span></td><td>${p.sessions}회</td><td style="font-size:10px;color:var(--txt-l)">${p.extra||'-'}</td></tr>`;
+    return `<tr><td>${p.date}</td><td>${p.name}</td><td class="fw">$${p.fee}</td><td><span class="bg ${cls}" ${sty?`style="${sty}"`:''} >${p.method}</span></td><td>${p.sessions}회</td><td style="font-size:10px;color:var(--txt-l)">${p.extra||'-'}</td><td><button class="bt bt-sm bt-s" style="color:#C33;font-size:9px" onclick="deletePay(${DB.payments.indexOf(p)})">삭제</button></td></tr>`;
   }).join('');
+}
+function deletePay(i){
+  if(!confirm(DB.payments[i].name+' '+DB.payments[i].date+' 결제를 삭제할까요?'))return;
+  const p=DB.payments[i];const ym=p.date.substring(0,7);
+  if(p.fee&&DB.revenue[ym])DB.revenue[ym]=Math.max(0,DB.revenue[ym]-p.fee);
+  DB.payments.splice(i,1);saveDB();renderPay();renderDash();toast('결제 삭제됨');
 }
 function addPayment(){
   const inp=document.getElementById('np-stu-input').value.trim();if(!inp){toast('학생을 입력하세요');return}
