@@ -100,7 +100,7 @@ select.fi{appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http:
 </div>
 <!-- PAYMENTS -->
 <div class="pg" id="pg-pay">
-<div class="tb"><div class="pt">💳 <span>결제 관리</span></div><button class="bt bt-p" onclick="openModal('m-pay-add')">+ 결제 등록</button></div>
+<div class="tb"><div class="pt">💳 <span>결제 관리</span></div><button class="bt bt-p" onclick="openPayModal()">+ 결제 등록</button></div>
 <div class="sr" id="pay-stats"></div>
 <div class="cd" style="padding:0;overflow:hidden"><div class="ch" style="padding:12px 18px"><div class="ct">결제 내역</div></div>
 <div style="max-height:400px;overflow-y:auto"><table><thead><tr><th>날짜</th><th>학생</th><th>금액($)</th><th>결제수단</th><th>회차</th><th>비고</th></tr></thead><tbody id="pay-tbody"></tbody></table></div></div>
@@ -637,7 +637,7 @@ function initPayModal(){
   document.getElementById('np-date').value=new Date().toISOString().split('T')[0];
   document.getElementById('np-stu-input').oninput=()=>{const s=DB.students.find(x=>x.name===document.getElementById('np-stu-input').value);if(s)document.getElementById('np-fee').value=s.price*s.sessions};
 }
-document.getElementById('m-pay-add').addEventListener('transitionend',initPayModal);
+function openPayModal(){initPayModal();openModal('m-pay-add')}
 document.getElementById('att-month').value=new Date().toISOString().substring(0,7);
 document.getElementById('set-alert').value=DB.settings.alertThreshold;
 document.getElementById('set-vnd').value=DB.settings.vndRate;
