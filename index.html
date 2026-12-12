@@ -174,7 +174,8 @@ select.fi{appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http:
 <div class="mo" id="m-att-add" onclick="if(event.target===this)closeModal(this.id)"><div class="ml" style="width:520px">
 <div class="mt">📋 출석 체크</div>
 <div class="fg"><div class="fl">날짜</div><input type="date" class="fi" id="na-date" style="width:180px"></div>
-<div style="display:flex;gap:6px;margin:10px 0 8px"><button class="bt bt-sm bt-p" onclick="attCheckAll(true)">전체 출석</button><button class="bt bt-sm bt-s" onclick="attCheckAll(false)">전체 해제</button></div>
+<div class="fg" style="margin-top:8px"><div class="fl">학생 검색</div><input class="fi" id="att-search" placeholder="이름 입력하여 검색..." oninput="filterAttList()" style="border-color:var(--pri)"></div>
+<div style="display:flex;gap:6px;margin:6px 0 8px"><button class="bt bt-sm bt-p" onclick="attCheckAll(true)">전체 출석</button><button class="bt bt-sm bt-s" onclick="attCheckAll(false)">전체 해제</button></div>
 <div id="att-checklist" style="max-height:340px;overflow-y:auto;border:1px solid var(--bdr);border-radius:9px;padding:6px"></div>
 <p style="font-size:10px;color:var(--txt-l);margin-top:8px">💡 체크한 학생이 출석, 체크 안 한 학생은 기록 안 됨</p>
 <div style="display:flex;gap:7px;justify-content:flex-end;margin-top:14px"><button class="bt bt-s" onclick="closeModal('m-att-add')">취소</button><button class="bt bt-p" onclick="addBulkAttendance()">일괄 기록 ✅</button></div>
@@ -392,7 +393,14 @@ function openAttModal(){
   document.getElementById('att-checklist').innerHTML=list.map(s=>`<label style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:7px;cursor:pointer;font-size:12px" onmouseover="this.style.background='#FFF5F8'" onmouseout="this.style.background=''"><input type="checkbox" data-sid="${s.id}" data-name="${s.name}" data-price="${s.price}" style="width:16px;height:16px;accent-color:var(--pri)"><span style="flex:1;font-weight:600">${s.name}</span><span style="color:var(--txt-l);font-size:10px">${s.inst}</span><span style="color:var(--pri);font-size:11px;font-weight:700">$${s.price}</span></label>`).join('');
   openModal('m-att-add');
 }
-function attCheckAll(v){document.querySelectorAll('#att-checklist input[type=checkbox]').forEach(c=>c.checked=v)}
+function attCheckAll(v){document.querySelectorAll('#att-checklist label').forEach(l=>{if(l.style.display!=='none'){l.querySelector('input[type=checkbox]').checked=v}})}
+function filterAttList(){
+  const q=document.getElementById('att-search').value.trim().toLowerCase();
+  document.querySelectorAll('#att-checklist label').forEach(l=>{
+    const name=l.querySelector('span').textContent.toLowerCase();
+    l.style.display=(!q||name.includes(q))?'flex':'none';
+  });
+}
 function addBulkAttendance(){
   const date=document.getElementById('na-date').value;
   if(!date){toast('날짜를 선택하세요');return}
