@@ -472,7 +472,7 @@ function renderFin(){
 
   // P&L chart
   const recent=months.slice(-12);
-  const maxR=Math.max(...recent.map(m=>DB.revenue[m]||0));
+  const maxR=recent.length?Math.max(...recent.map(m=>DB.revenue[m]||0)):0;
   document.getElementById('pl-chart').innerHTML=recent.map(m=>{
     const r=DB.revenue[m]||0;
     const [y,mo]=m.split('-');
