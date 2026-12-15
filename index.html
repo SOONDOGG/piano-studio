@@ -254,7 +254,7 @@ function renderDash(){
   const mAtt=DB.attendance.filter(a=>a.date.startsWith(ym)&&a.yn==='Y');
   const mRev=DB.revenue[ym]||0;
   const mCost=DB.costs.filter(c=>c.year===now.getFullYear()&&c.month===now.getMonth()+1).reduce((s,c)=>{
-    const amt=parseFloat(String(c.amount).replace(/\./g,''))||0;
+    const amt=parseFloat(String(c.amount).replace(/[^0-9.\-]/g,''))||0;
     if(c.currency==='VND')return s+amt/DB.settings.vndRate;
     if(c.currency==='KRW')return s+amt/DB.settings.krwRate;
     return s+amt;
@@ -459,7 +459,7 @@ function renderFin(){
   const now=new Date();const curYm=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
   const curRev=DB.revenue[curYm]||0;
   const curCost=DB.costs.filter(c=>c.year===now.getFullYear()&&c.month===now.getMonth()+1).reduce((s,c)=>{
-    const amt=parseFloat(String(c.amount).replace(/\./g,''))||0;
+    const amt=parseFloat(String(c.amount).replace(/[^0-9.\-]/g,''))||0;
     if(c.currency==='VND')return s+amt/DB.settings.vndRate;
     if(c.currency==='KRW')return s+amt/DB.settings.krwRate;
     return s+amt;
@@ -477,7 +477,7 @@ function renderFin(){
     const r=DB.revenue[m]||0;
     const [y,mo]=m.split('-');
     const cost=DB.costs.filter(c=>c.year===+y&&c.month===+mo).reduce((s,c)=>{
-      const amt=parseFloat(String(c.amount).replace(/\./g,''))||0;
+      const amt=parseFloat(String(c.amount).replace(/[^0-9.\-]/g,''))||0;
       if(c.currency==='VND')return s+amt/DB.settings.vndRate;
       if(c.currency==='KRW')return s+amt/DB.settings.krwRate;
       return s+amt;
@@ -490,7 +490,7 @@ function renderFin(){
   document.getElementById('fin-tbody').innerHTML=recent.reverse().map(m=>{
     const r=DB.revenue[m]||0;const [y,mo]=m.split('-');
     const cost=DB.costs.filter(c=>c.year===+y&&c.month===+mo).reduce((s,c)=>{
-      const amt=parseFloat(String(c.amount).replace(/\./g,''))||0;
+      const amt=parseFloat(String(c.amount).replace(/[^0-9.\-]/g,''))||0;
       if(c.currency==='VND')return s+amt/DB.settings.vndRate;if(c.currency==='KRW')return s+amt/DB.settings.krwRate;return s+amt;
     },0);
     const p=r-cost;const pct=r?Math.round(p/r*100):0;
@@ -499,7 +499,7 @@ function renderFin(){
 
   // Costs table
   const sortedCosts=[...DB.costs].sort((a,b)=>(b.year*100+b.month)-(a.year*100+a.month));
-  document.getElementById('cost-tbody').innerHTML=sortedCosts.map(c=>`<tr><td>${c.year}/${String(c.month).padStart(2,'0')}</td><td>${c.item}</td><td class="tr fw">${Number(String(c.amount).replace(/\./g,'')).toLocaleString()}</td><td>${c.currency}</td></tr>`).join('');
+  document.getElementById('cost-tbody').innerHTML=sortedCosts.map(c=>`<tr><td>${c.year}/${String(c.month).padStart(2,'0')}</td><td>${c.item}</td><td class="tr fw">${(parseFloat(String(c.amount).replace(/[^0-9.\-]/g,''))||0).toLocaleString()}</td><td>${c.currency}</td></tr>`).join('');
 }
 function addCost(){
   DB.costs.push({year:+document.getElementById('nc-year').value,month:+document.getElementById('nc-month').value,item:document.getElementById('nc-item').value,amount:document.getElementById('nc-amount').value,currency:document.getElementById('nc-cur').value});
