@@ -113,7 +113,7 @@ select.fi{appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http:
 <div class="cd" style="padding:0;overflow:hidden"><div class="ch" style="padding:12px 18px"><div class="ct">월별 상세</div></div>
 <table><thead><tr><th>월</th><th class="tr">매출</th><th class="tr">비용</th><th class="tr">순수익</th><th class="tr">수익률</th></tr></thead><tbody id="fin-tbody"></tbody></table></div>
 <div class="cd" style="padding:0;overflow:hidden"><div class="ch" style="padding:12px 18px"><div class="ct">🧾 비용 내역</div><button class="bt bt-sm bt-p" onclick="openModal('m-cost-add')">+ 비용</button></div>
-<table><thead><tr><th>연월</th><th>항목</th><th class="tr">금액</th><th>통화</th></tr></thead><tbody id="cost-tbody"></tbody></table></div>
+<table><thead><tr><th>연월</th><th>항목</th><th class="tr">금액</th><th>통화</th><th></th></tr></thead><tbody id="cost-tbody"></tbody></table></div>
 </div>
 <!-- SETTINGS -->
 <div class="pg" id="pg-set">
@@ -499,7 +499,11 @@ function renderFin(){
 
   // Costs table
   const sortedCosts=[...DB.costs].sort((a,b)=>(b.year*100+b.month)-(a.year*100+a.month));
-  document.getElementById('cost-tbody').innerHTML=sortedCosts.map(c=>`<tr><td>${c.year}/${String(c.month).padStart(2,'0')}</td><td>${c.item}</td><td class="tr fw">${(parseFloat(String(c.amount).replace(/[^0-9.\-]/g,''))||0).toLocaleString()}</td><td>${c.currency}</td></tr>`).join('');
+  document.getElementById('cost-tbody').innerHTML=sortedCosts.map(c=>{const ci=DB.costs.indexOf(c);return `<tr><td>${c.year}/${String(c.month).padStart(2,'0')}</td><td>${c.item}</td><td class="tr fw">${(parseFloat(String(c.amount).replace(/[^0-9.\-]/g,''))||0).toLocaleString()}</td><td>${c.currency}</td><td><button class="bt bt-sm bt-s" style="color:#C33;font-size:9px" onclick="deleteCost(${ci})">삭제</button></td></tr>`}).join('');
+}
+function deleteCost(i){
+  if(!confirm(DB.costs[i].item+' '+DB.costs[i].year+'/'+DB.costs[i].month+' 비용을 삭제할까요?'))return;
+  DB.costs.splice(i,1);saveDB();renderFin();toast('비용 삭제됨');
 }
 function addCost(){
   DB.costs.push({year:+document.getElementById('nc-year').value,month:+document.getElementById('nc-month').value,item:document.getElementById('nc-item').value,amount:document.getElementById('nc-amount').value,currency:document.getElementById('nc-cur').value});
